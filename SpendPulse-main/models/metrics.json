@@ -1,0 +1,18 @@
+{
+  "selected": "Logistic regression",
+  "cv_brier": {
+    "Logistic regression": 0.13506856954121976,
+    "Random forest": 0.13621641139316637
+  },
+  "test_rows": 1409,
+  "roc_auc": 0.8418378154951046,
+  "brier": 0.1380996164414436,
+  "accuracy": 0.8055358410220014,
+  "precision": 0.6572327044025157,
+  "recall": 0.5588235294117647,
+  "f1": 0.6040462427745664,
+  "observed_rate": 0.2654364797728886,
+  "mean_probability": 0.26786115619453205,
+  "top_100_churners": 73,
+  "lift_at_100": 2.750187165775401
+}
