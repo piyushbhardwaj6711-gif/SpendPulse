@@ -3,11 +3,11 @@
 import joblib
 import streamlit as st
 
-from src.analytics import compare_strategies
-from src.dashboard import LEVELS, brand, customer_table, metrics, money_bars, overview
-from src.evaluation import evaluation
-from src.scoring import DATA, FEATURES, MODELS, OPTIONS, optimize, parse_upload, score, split_data
-from src.simulator import simulator
+from spendpulse.analytics import compare_strategies
+from spendpulse.dashboard import LEVELS, brand, customer_table, metrics, money_bars, overview
+from spendpulse.evaluation import evaluation
+from spendpulse.scoring import DATA, FEATURES, MODELS, OPTIONS, optimize, parse_upload, score, split_data
+from spendpulse.simulator import simulator
 
 st.set_page_config(page_title="SpendPulse | Customer retention", layout="wide", page_icon="📈")
 
@@ -93,7 +93,7 @@ def reset_filters():
 def main():
     artifact = MODELS / "portfolio.joblib"
     if not artifact.exists():
-        st.error("Run python src/train.py from the application directory to build the model.")
+        st.error("Run python spendpulse/train.py from the application directory to build the model.")
         return
     version = artifact.stat().st_mtime_ns
     bundle = load_bundle(version)

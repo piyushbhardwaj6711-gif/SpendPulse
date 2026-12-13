@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
 COPY SpendPulse-main/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY SpendPulse-main/app.py .
-COPY SpendPulse-main/src ./src
+COPY SpendPulse-main/spendpulse ./spendpulse
 COPY SpendPulse-main/.streamlit/config.toml ./.streamlit/config.toml
 COPY SpendPulse-main/data/*.csv ./data/
 COPY SpendPulse-main/models/portfolio.joblib ./models/

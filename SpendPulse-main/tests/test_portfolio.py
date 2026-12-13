@@ -4,7 +4,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.scoring import MODELS, optimize, score, split_data, validate
+from spendpulse.scoring import MODELS, optimize, score, split_data, validate
 
 
 class ScoringTests(unittest.TestCase):

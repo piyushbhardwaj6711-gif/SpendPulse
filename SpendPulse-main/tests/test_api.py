@@ -1,6 +1,6 @@
 from importlib.util import find_spec
 import unittest
-from src.scoring import split_data
+from spendpulse.scoring import split_data
 
 
 @unittest.skipUnless(
@@ -10,7 +10,7 @@ class ApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from fastapi.testclient import TestClient
-        from src.api import app
+        from spendpulse.api import app
 
         cls.client = TestClient(app)
         cls.customers = split_data()[1].head(5).drop(columns="Churn").to_dict("records")

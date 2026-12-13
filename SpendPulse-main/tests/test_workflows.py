@@ -5,14 +5,14 @@ import joblib
 import numpy as np
 import pandas as pd
 from streamlit.testing.v1 import AppTest
-from src.analytics import (
+from spendpulse.analytics import (
     compare_strategies,
     contributions,
     distribution_shift,
     segments,
     threshold_stats,
 )
-from src.scoring import (
+from spendpulse.scoring import (
     DATA,
     ROOT,
     MODELS,

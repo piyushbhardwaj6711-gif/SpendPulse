@@ -32,9 +32,9 @@ The 32% threshold maximizes F1 on out-of-fold training predictions. The 1,409-ro
 
 ## Engineering
 
-- [Training](SpendPulse-main/src/train.py) fits preprocessing inside each fold and saves the selected pipeline, explanation reference sample, dataset fingerprint and metrics.
-- [Scoring](SpendPulse-main/src/scoring.py) shares input validation, prediction and campaign optimization across the Streamlit app and optional [FastAPI service](SpendPulse-main/src/api.py).
-- [Analytics](SpendPulse-main/src/analytics.py) uses SQLite for customer segments and computes risk contributions, strategy comparisons and distribution shifts.
+- [Training](SpendPulse-main/spendpulse/train.py) fits preprocessing inside each fold and saves the selected pipeline, explanation reference sample, dataset fingerprint and metrics.
+- [Scoring](SpendPulse-main/spendpulse/scoring.py) shares input validation, prediction and campaign optimization across the Streamlit app and optional [FastAPI service](SpendPulse-main/spendpulse/api.py).
+- [Analytics](SpendPulse-main/spendpulse/analytics.py) uses SQLite for customer segments and computes risk contributions, strategy comparisons and distribution shifts.
 - [Automated checks](.github/workflows/tests.yml) exercise the model, dashboard, API and Docker image.
 
 ## Quick start

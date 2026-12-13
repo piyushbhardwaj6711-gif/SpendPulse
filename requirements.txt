@@ -1,1 +1,2 @@
+# Community Cloud uses the same package pins as the dashboard.
 -r SpendPulse-main/requirements.txt
