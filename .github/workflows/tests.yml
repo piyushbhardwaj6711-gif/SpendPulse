@@ -1,0 +1,38 @@
+name: SpendPulse tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: SpendPulse-main/requirements*.txt
+      - run: python -m pip install -r SpendPulse-main/requirements-api.txt
+      - run: python -m unittest discover -s tests -v
+        working-directory: SpendPulse-main
+      - name: Check Community Cloud entry point
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          app = AppTest.from_file("app.py", default_timeout=90).run()
+          assert not app.exception and len(app.tabs) == 4
+          PY
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --tag spendpulse .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name demo -p 127.0.0.1:8501:8501 spendpulse
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 3 http://127.0.0.1:8501/_stcore/health
+          docker exec demo python -c 'from streamlit.testing.v1 import AppTest; app = AppTest.from_file("app.py", default_timeout=90).run(); assert not app.exception and len(app.tabs)==4'
