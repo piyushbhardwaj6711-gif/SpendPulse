@@ -1,61 +1,62 @@
-# SpendPulse | Customer retention analytics
+# SpendPulse developer guide
 
-Which customers should a retention team contact with a limited budget? SpendPulse scores telecom customers, ranks their exposure and builds a contact list under a fixed budget. Users can inspect an individual prediction with SHAP.
+[Live app](https://spendpulse.streamlit.app/) · [Project overview](../README.md) · [Evaluation report](models/metrics.json)
 
-![SpendPulse portfolio overview](assets/overview.png)
+Run the following commands from this directory inside a Python 3.13 or 3.14 virtual environment.
 
-## Try it locally
-
-Tested with Python 3.14 on Windows. From the project root, create and activate a virtual environment and install the dependencies. The repository includes the dataset and fitted pipeline.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+```sh
+python -m pip install -r requirements-api.txt
+python -m unittest discover -s tests -v
 python -m streamlit run app.py
 ```
 
-On macOS or Linux use `source .venv/bin/activate` to activate the environment. To reproduce the model and run the tests, use the following commands.
+For the dashboard alone install `requirements.txt`. The optional API tests skip when its dependencies are absent. The model and data are included. To refit, run `python src/train.py` and restart the app. Training overwrites the bundle and JSON metrics. Only load trusted Joblib files.
 
-```bash
-python src/train.py
-python -m unittest discover -s tests -v
+## Input and output
+
+Use **Portfolio data → Download sample CSV** to see the input columns. The UI reads UTF-8 CSV or TSV, up to 12 MiB and 25,000 rows. Include all 19 fields in [FEATURES](src/scoring.py). Give each row a unique customerID or omit the column to generate IDs. Keep blank TotalCharges empty for training-median imputation. SeniorCitizen must be 0 or 1. Customers without internet need 'No internet service' in all six add-on columns. MultipleLines must agree with PhoneService.
+
+Uploads are processed server-side. Use anonymized identifiers. The application drops extra fields before scoring and exporting. CSV Churn_Probability is a percentage. The JSON API returns Risk in [0,1]. Both rank by monthly exposure. Risk labels use 35% and 65% boundaries only for display.
+
+## How scores and plans work
+
+- The stratified split uses seed 42. Imputation, scaling and one-hot encoding are fitted on training rows within each fold. The calibrated candidate uses an additional three inner folds.
+- The selection rule takes the first candidate within one standard error of the best mean Brier score, in order of preference for simple explanations. Threshold tuning searches 1% to 99% in one-point steps on out-of-fold predictions. The 500-resample bootstrap describes test sampling variability for the fitted model.
+- For the logistic model, interventional SHAP values are coefficients multiplied by deviations from the reference mean in transformed space. The app sums dummy contributions by original feature. The test suite reconstructs each checked prediction from the reference plus contributions.
+- Exposure = monthly charge × churn probability. Expected net benefit = exposure × assumed fraction of losses prevented − contact cost. With uniform costs and additive benefits, take the highest positive benefits up to the smaller of the contact cap and affordable count. Ties retain input order. The random baseline uses the population mean at the same contact count.
+- The drift panel compares empirical training and portfolio distributions with total variation distance. An unusual customer mix is a reason to investigate. It cannot measure future prediction errors without labels.
+
+## Optional JSON service
+
+```sh
+python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-## Explore the demo
+Open [interactive API docs](http://127.0.0.1:8000/docs). This local service has no authentication. The public Streamlit deployment runs the dashboard only.
 
-1. **Overview** opens on the 1,409 test customers. Filter by contract, internet service and risk level. Month-to-month customers account for about 87% of the sample's estimated revenue exposure. Download the ranked table to inspect individual rows.
-2. **Retention planner** uses the same filters. Change budget, contact cost, contact limit or assumed effectiveness. Download the recommended outreach list.
-3. **Single prediction** scores a separate profile. Change the contract and toggle SHAP to see which features contribute to the model's estimate. These associations do not establish causal effects.
-4. **Portfolio data** provides a sample CSV and accepts comma- or tab-separated files with the 19 predictor columns. Provide a unique customerID or omit it to use row numbers. Blank TotalCharges values use the training median. Extra columns, including Churn, are excluded from prediction and retained in exports. Churn_Probability is a percentage.
+```python
+import httpx
+from src.scoring import split_data
 
-![Retention planner](assets/planner.png)
+rows = split_data()[1].head(10).drop(columns="Churn").to_dict("records")
+with httpx.Client(base_url="http://127.0.0.1:8000") as client:
+    print(client.get("/health").raise_for_status().json())
+    print(client.post("/predict", json={"customers": rows}).raise_for_status().json())
+    result = client.post("/campaign", json=dict(
+        customers=rows, budget=50, cost=5, capacity=10, effectiveness=0.25
+    ))
+    print(result.raise_for_status().json())
+```
 
-## How the campaign works
+## Container
 
-- **Revenue at risk** equals predicted churn probability multiplied by one month of charges.
-- **Expected net benefit** equals revenue at risk multiplied by the assumed fraction of loss prevented, less the contact cost.
-- The planner ranks positive net benefits and selects up to the smaller of the contact limit and the number of contacts the budget can fund. This maximizes the projected net benefit under equal contact costs, constant effectiveness and additive benefits. It can leave budget unspent.
+From the **repository root** run
 
-The demo assumes a $1,000 budget, $10 per contact, capacity for 150 contacts and 25% loss prevention. These are adjustable scenario inputs. The data contains no experimental campaign outcomes. One month of charges is a proxy for potential loss. Validate the time horizon, calibration and intervention effects before using these estimates operationally.
+```sh
+docker build -t spendpulse .
+docker run --rm -p 127.0.0.1:8501:8501 spendpulse
+```
 
-## Model evaluation
+## Limits
 
-The [Telco Customer Churn dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) contains 7,043 records. An 80/20 stratified split with seed 42 reproduces the project's original test cohort. Previously inspected during development, this cohort is a retrospective benchmark. A fresh, later cohort would provide a stronger check of generalization.
-
-Each training fold fits its own median imputation, numeric scaling and categorical encoding. Five-fold stratified cross-validation on the training partition selected logistic regression by mean Brier score (0.1351 versus 0.1362 for random forest, lower is better). Both models use the observed class distribution. Training saves the winning pipeline, SHAP background and metrics in `models/portfolio.joblib`.
-
-| Test metric | Result |
-|---|---:|
-| ROC-AUC | 0.8418 |
-| Brier score | 0.1381 |
-| Average predicted risk | 26.79% |
-| Observed churn | 26.54% |
-| Precision at 50% | 65.72% |
-| Recall at 50% | 55.88% |
-| Actual churners among 100 highest risk scores | 73 |
-| Lift at 100 versus random targeting | 2.75× |
-
-The top 100 by **risk** differ from the planner's top contacts by **expected net benefit**. The model misses about 44% of churners at a 50% threshold. The dashboard's 35% and 65% risk boundaries are descriptive bands. The optimizer uses continuous probabilities. Similar aggregate predicted and observed rates alone do not establish calibration for every segment.
-
-[Full evaluation](models/metrics.json) · [Training](src/train.py) · [Scoring and optimization](src/scoring.py) · [Dashboard](src/dashboard.py) · [Tests](tests/test_portfolio.py)
+The source is a historical telecom snapshot. A one-month charge is a proxy for exposure. Plan changes can create combinations rarely seen in training. Validate on a recent cohort and run a randomized campaign before using these estimates for decisions. Review demographic features and error disparities before any real deployment.

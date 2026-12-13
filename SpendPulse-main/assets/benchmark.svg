@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 280" role="img" aria-labelledby="title desc">
+<title id="title">SpendPulse churn ranking results</title>
+<desc id="desc">73 of the 100 customers with the highest risk churned. Expected count for random targeting is 26.54 out of 100.</desc>
+<rect width="1040" height="280" rx="22" fill="#10293e"/>
+<g font-family="Arial,sans-serif" fill="white">
+<g transform="translate(40 34)"><path d="M0 19h11l6-15 8 31 7-22 5 6h10" stroke="#6dedd0" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="62" y="29" font-weight="700" font-size="30">Spend<tspan fill="#6dedd0">Pulse</tspan></text></g>
+<text x="40" y="156" font-size="72" font-weight="700">2.75×</text>
+<text x="42" y="196" font-size="21">Lift at 100 contacts</text>
+<text x="42" y="232" fill="#b3c9dd" font-size="17">1,409 test customers</text>
+<path d="M344 40V240" stroke="#355067"/>
+<text x="388" y="64" font-size="24" font-weight="700">Churners per 100 customers</text>
+<text x="388" y="109" font-size="18">Highest predicted risk</text>
+<rect x="388" y="123" width="520" height="22" rx="6" fill="#28455e"/>
+<rect x="388" y="123" width="379.6" height="22" rx="6" fill="#6dedd0"/>
+<text x="985" y="142" text-anchor="end" font-weight="700" font-size="23">73</text>
+<text x="388" y="190" font-size="18">Random selection, expected</text>
+<rect x="388" y="204" width="520" height="22" rx="6" fill="#28455e"/>
+<rect x="388" y="204" width="138" height="22" rx="6" fill="#a5c8e4"/>
+<text x="985" y="223" text-anchor="end" font-size="23">26.54</text>
+</g></svg>

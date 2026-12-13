@@ -1,9 +1,11 @@
-# Uncomment the two lines below if you'd rather NOT commit data/model
-# artifacts and instead regenerate them on deploy via `python src/train.py`.
-
-
 venv/
+.venv/
 __pycache__/
 *.pyc
 .DS_Store
 .streamlit/secrets.toml
+.ruff_cache/
+.pytest_cache/
+models/*.pkl
+/models/
+/data/

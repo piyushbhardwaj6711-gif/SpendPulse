@@ -1,4 +1,5 @@
-"""Community Cloud entry point for the dashboard in SpendPulse-main."""
+"""Run the same dashboard, planner, simulator and model report locally and on Cloud."""
+
 from pathlib import Path
 import runpy
 import sys
